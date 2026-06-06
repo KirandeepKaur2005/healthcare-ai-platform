@@ -1,0 +1,222 @@
+<!-- =========================
+     templates/chatbot.html
+========================= -->
+
+{% extends "base.html" %}
+
+{% block title %}
+AI Assistant
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+    :root {
+        --bg-input: rgba(0,0,0,0.04);
+    }
+    body.dark-mode {
+        --bg-input: rgba(255,255,255,0.04);
+    }
+
+    .chat-page{
+        min-height: calc(100vh - 80px);
+        display: flex;
+        justify-content: center;
+        padding: 30px 20px;
+    }
+    .chat-container{
+        width: 100%;
+        max-width: 900px;
+        height: 82vh;
+        display: flex;
+        flex-direction: column;
+        background: var(--card-col);
+        border: 1px solid var(--border-col);
+        border-radius: 24px;
+        overflow: hidden;
+    }
+    .chat-header{
+        padding: 22px 24px;
+        border-bottom: 1px solid var(--border-col);
+        background: rgba(30,127,245,0.04);
+    }
+    .chat-header h2{
+        font-size: 1.2rem;
+        margin-bottom: 4px;
+    }
+    .chat-header p{
+        color: #94A3B8;
+        font-size: 0.92rem;
+    }
+    .chat-messages{
+        flex: 1;
+        overflow-y: auto;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+    .message{
+        display: flex;
+    }
+    .user-message{
+        justify-content: flex-end;
+    }
+    .message p{
+        max-width: 75%;
+        padding: 14px 18px;
+        border-radius: 18px;
+        line-height: 1.6;
+    }
+    .user-message p{
+        background: #1E7FF5;
+        color: white;
+        border-bottom-right-radius: 6px;
+    }
+    .bot-message p{
+        background: rgba(30,127,245,0.08);
+        color: var(--text-col);
+        border-bottom-left-radius: 6px;
+    }
+    .chat-input-area{
+        display: flex;
+        gap: 14px;
+        padding: 18px;
+        border-top: 1px solid var(--border-col);
+    }
+    .chat-input-area input{
+        flex: 1;
+        height: 54px;
+        border: none;
+        outline: none;
+        padding: 0 18px;
+        border-radius: 14px;
+        background: var(--bg-input);
+        color: var(--text-col);
+        border: 1px solid var(--border-col);
+    }
+    .chat-input-area button{
+        width: 120px;
+        border: none;
+        border-radius: 14px;
+        background: #1E7FF5;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    @media(max-width:768px){
+        .chat-container{
+            height: 88vh;
+        }
+        .message p{
+            max-width: 90%;
+        }
+        .chat-input-area{
+            flex-direction: column;
+        }
+        .chat-input-area button{
+            width: 100%;
+            height: 52px;
+        }
+    }
+
+</style>
+
+<div class="chat-page">
+    <div class="chat-container">
+        <div class="chat-header">
+            <div>
+                <h2>
+                    AI Health Assistant
+                </h2>
+                <p>
+                    Ask health-related questions
+                </p>
+            </div>
+        </div>
+
+        <!-- chat area -->
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot-message">
+                <p>
+                    Hello 👋
+                    How can I help you today?
+                </p>
+            </div>
+        </div>
+        
+        <form class="chat-input-area" id="chatForm">
+            <input
+                type="text"
+                id="chatInput"
+                placeholder="Ask something..."
+                autocomplete="off"
+            >
+            <button type="submit">
+                Send
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const chatMessages = document.getElementById("chatMessages");
+
+    function formatMessage(text){
+        return text
+            .replace(
+                /\*\*(.*?)\*\*/g,
+                "<strong>$1</strong>" // bold
+            )
+            .replace(
+                /\n/g,
+                "<br>" // line breaks
+            );
+    }
+
+    function appendMessage(message, type){
+        const div = document.createElement("div");
+        div.className = `message ${type}-message`;  
+        div.innerHTML = `<p>${formatMessage(message)}</p>`;
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    chatForm.addEventListener("submit", async function(e){
+        e.preventDefault();
+        const message = chatInput.value.trim();
+        if(!message) return;
+        appendMessage(message, "user");
+        chatInput.value = "";
+        appendMessage("Thinking...", "bot");
+
+        try{
+            const response = await fetch("/api/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    message
+                })
+            });
+
+            const data = await response.json();
+
+            const thinkingMessage = document.querySelector(".bot-message:last-child");
+
+            thinkingMessage.remove();
+
+            appendMessage(data.response, "bot");
+        }
+        catch(error){
+            appendMessage("Something went wrong", "bot");
+        }
+    });
+</script>
+
+{% endblock %}

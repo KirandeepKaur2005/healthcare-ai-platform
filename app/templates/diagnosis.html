@@ -1,0 +1,781 @@
+{% extends "base.html" %}
+
+{% block title %}Disease Diagnosis Page{% endblock %}
+
+{% block content %}
+
+<style>
+
+.assessment-form {
+    padding: 4rem 0;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.form-header {
+    text-align: center;
+    margin-bottom: 4rem;
+}
+
+.form-header h1 {
+    font-size: 2.5rem;
+    color: var(--text-main);
+    margin-bottom: 1rem;
+}
+
+.main-form{
+    background-color: var(--bg-secondary);
+    margin-left: auto;
+    margin-right: auto;
+    width: 90%; 
+    max-width: 1100px; 
+    margin-top: 50px;
+    margin-bottom: 50px;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 3rem;
+}
+
+.input-group {
+    margin-bottom: 1.8rem;
+}
+
+.input-row {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.input-row .input-group {
+    flex: 1;
+}
+
+.input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 40px;
+    margin-bottom: 2rem;
+    width: 100%;
+    align-items: flex-end;
+    padding-top: 1.5rem;
+    padding-bottom: 0.5rem;
+}
+
+.patient-vitals{
+    width: 100%;
+    padding-top: 1.5rem;
+    padding-bottom: 0.5rem;
+}
+
+.main-form h3{
+    border-bottom: 0.5px solid var(--border);;
+}
+
+.input-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    letter-spacing: 0.03em;
+    transition: color 0.4s ease;
+}
+
+.input-group input, 
+.input-group select {
+    background-color: var(--input-bg);
+    color: var(--input-text);
+    border: 1px solid var(--border);
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 1rem;
+    width: 100%;
+    max-width: 350px; 
+    box-sizing: border-box;
+    transition: all 0.3s ease;
+}
+
+.input-group select {
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b8e9e'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1.1rem;
+    padding-right: 40px;
+}
+
+.input-group input:focus, 
+.input-group select:focus {
+    outline: none;
+    border-color: var(--primary);
+    background-color: var(--white);
+    box-shadow: 0 0 0 4px rgba(107, 142, 158, 0.15);
+}
+
+body.dark-mode .input-group select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%237da9d1'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+}
+
+body.dark-mode .input-group input:focus, 
+body.dark-mode .input-group select:focus {
+    background-color: rgba(125, 169, 209, 0.05);
+}
+
+/* Container to help with layout */
+.slider-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 10px 0;
+    width: 100%;
+    max-width: 320px;
+}
+
+/* Base Slider Styling */
+input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    background: var(--border);
+    border-radius: 5px;
+    outline: none;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+/* The Slider Thumb (The Circle) */
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    background: var(--primary);
+    border: 3px solid var(--white);
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    background: var(--primary-dark, #557380);
+}
+
+/* Dark Mode adjustment for the track */
+body.dark-mode input[type="range"] {
+    background: var(--border);
+}
+
+body.dark-mode input[type="range"]::-webkit-slider-thumb {
+    border-color: var(--card-bg);
+}
+
+/* Label styling for the dynamic number */
+#tempValue {
+    color: var(--primary);
+    font-weight: 700;
+    margin-left: 5px;
+}
+
+.symptom-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr); /* 4 columns like your image */
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.symptoms-header {
+    display: flex;
+    justify-content:end;
+    margin-bottom: 20px;
+}
+
+.symptoms-header span {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+/* Hide the actual checkbox */
+.symptom-chip input {
+    display: none;
+}
+
+.chip-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.chip-content i {
+    font-size: 1.2rem;
+    color: var(--text-muted);
+}
+
+/* Hover effect */
+.chip-content:hover {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+}
+
+/* SELECTED STATE */
+.symptom-chip input:checked + .chip-content {
+    background: rgba(107, 142, 158, 0.15); /* Subtle teal tint */
+    border-color: var(--primary);
+    box-shadow: 0 4px 12px rgba(107, 142, 158, 0.15);
+}
+
+.symptom-chip input:checked + .chip-content i,
+.symptom-chip input:checked + .chip-content span {
+    
+    color: var(--primary);
+    font-weight: 600;
+}
+
+/* Dark Mode adaptation */
+body.dark-mode .chip-content {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+body.dark-mode .symptom-chip input:checked + .chip-content {
+    background: rgba(125, 169, 209, 0.15);
+}
+
+.diag-btn {
+    display:block;
+    margin-top: 50px;
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+    padding: 0.8rem 1.5rem;
+    transition: background-color 0.2s ease;
+}
+
+.result-card {
+    background-color: #0B1831;
+    width:100%;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+    padding-left: 4rem;
+    padding-right: 4rem;
+}
+
+.result-header h3{
+    text-align: center;
+    font-weight: 450;
+    color: var(--text-main);
+    font-size: 1.6rem;
+}
+
+.diagnosis-item h3{
+    text-transform: uppercase;
+    color: #4F93E8;
+    font-weight:600;
+    text-align: center;
+    font-size: 2rem;
+    border: none;
+    margin-top: 1rem;
+}  
+
+.severity-item {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+.severity-item label {
+    color: var(--text-muted);
+}
+
+.severity-item p {
+    text-transform: uppercase;
+    color: var(--text-main);
+    border: 1px solid #4F93E8;
+    border-radius: 15px;
+    box-shadow: 0 0 15px 5px rgba(79, 147, 232, 0.4);
+    padding: 1px 12px;
+    background-color: rgba(68, 87, 94, 0.15);
+}
+
+.dark-mode .severity-item p{
+    background-color: #44575E;
+}
+
+.confidence-bars {
+    margin-top: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.confidence-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.confidence-value{
+    color: #5CC588;
+}
+
+.confidence-bar {
+    width: 100%;
+    height: 12px;
+    background-color: var(--border);
+    border-radius: 8px;
+    position: relative;
+}
+
+.green-confidence-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0%; 
+    height: 12px;
+    background-color: #5CC588;
+    border-radius: 8px;
+    transition: width 2s ease-out;
+}
+
+.treatment-result {
+    border: 1px solid #4F93E8;
+    border-radius: 10px;
+    padding: 0.5rem 1.5rem;
+    color: var(--text-main);
+    background-color: rgba(79, 147, 232, 0.15);
+    margin-top: 2rem;
+}
+
+.additional-block {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 2px solid var(--border);
+    margin-top: 3rem;
+    padding: 1rem 0
+}
+
+.download-btn {
+    padding: 0.5rem 1.2rem;
+    background-color: #4F93E8;
+    transition: background-color 0.2s ease;
+    min-width: 3
+}
+
+.download-btn:hover {
+    background-color: #3A7BD5;
+}
+
+</style>
+
+<main class="container assessment-form animate-fade-in">
+    <header class="form-header">
+        <h1>Diagnostic Assessment</h1>
+        <p>Enter patient vitals and symptoms for AI-assisted clinical analysis.</p>
+    </header>
+
+    <div class="main-form">
+        <h3>Patient Details</h3>
+        <div class="input-row">
+            <div class="input-group">
+                <label for="age">Age</label>
+                <input type="number" name="age" id="age" placeholder="e.g. 45" required min="0" max="90" required>
+            </div>
+            <div class="input-group">
+                <label for="gender">Gender</label>
+                <select name="gender" id="gender">
+                    <option value="0">Male</option>
+                    <option value="1">Female</option>
+                </select>
+            </div>
+        </div>
+
+        <h3>Patient Vitals</h3>
+        <div class="patient-vitals">
+            <div class="input-row">
+                <div class="input-group">
+                    <label for="heart_rate">Heart Rate (BPM)</label>
+                    <input type="number" name="heart_rate" id="heart_rate" placeholder="60-120">
+                </div>
+                <div class="input-group">
+                    <label for="oxygen">Oxygen Saturation (%)</label>
+                    <input type="number" name="oxygen" id="oxygen" placeholder="95-100">
+                </div>
+            </div>
+            <div class="input-group">
+                <label for="temp">Body Temp: <span id="tempValue">36.5</span>°C</label>
+                <div class="slider-container">
+                    <input type="range" name="temp" id="temp" 
+                        min="36" max="42" step="0.1" value="36.5" 
+                        oninput="updateTemp(this.value)" required>
+                    <div class="range-track"></div>
+                </div>
+            </div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label for="bp_systole">BP Systole</label>
+                    <input type="number" name="bp_systole" id="bp_systole" placeholder="120" required>
+                </div>
+                <div class="input-group">
+                    <label for="bp_diastole">BP Diastole</label>
+                    <input type="number" name="bp_diastole" id="bp_diastole" placeholder="80" required>
+                </div>
+            </div>
+        </div>
+        
+        <h3>Reported Symptoms</h3>
+        <div class="symptoms-section">
+            <div class="symptoms-header">
+                <span id="counter">0 of 3 Symptoms Selected</span>
+            </div>
+
+            <div class="symptom-grid">
+                <label class="symptom-chip">
+                    <input type="checkbox" name="symptoms" value="Fever">
+                    <div class="chip-content">
+                        <i class="fas fa-thermometer-half"></i> 
+                        <span>Fever</span>
+                    </div>
+                </label>
+                
+                <label class="symptom-chip">
+                    <input type="checkbox" name="symptoms" value="Cough">
+                    <div class="chip-content">
+                        <i class="fas fa-wind"></i>
+                        <span>Cough</span>
+                    </div>
+                </label>
+                <label class="symptom-chip">
+                    <input type="checkbox" name="symptoms" value="Runny nose">
+                    <div class="chip-content">
+                        <i class="fas fa-thermometer-half"></i> 
+                        <span>Runny nose</span>
+                    </div>
+                </label>
+                
+                <label class="symptom-chip">
+                    <input type="checkbox" name="symptoms" value="Body ache">
+                    <div class="chip-content">
+                        <i class="fas fa-wind"></i>
+                        <span>Body ache</span>
+                    </div>
+                </label>
+
+                <label class="symptom-chip">
+                    <input type="checkbox" name="symptoms" value="Fatigue">
+                    <div class="chip-content">
+                        <i class="fas fa-thermometer-half"></i> 
+                        <span>Fatigue</span>
+                    </div>
+                </label>
+                
+                <label class="symptom-chip">
+                    <input type="checkbox" name="symptoms" value="Sore throat">
+                    <div class="chip-content">
+                        <i class="fas fa-wind"></i>
+                        <span>Sore throat</span>
+                    </div>
+                </label>
+                
+                <label class="symptom-chip">
+                    <input type="checkbox" name="symptoms" value="Headache">
+                    <div class="chip-content">
+                        <i class="fas fa-thermometer-half"></i> 
+                        <span>Headache</span>
+                    </div>
+                </label>
+                
+                <label class="symptom-chip">
+                    <input type="checkbox" name="symptoms" value="Shortness of breath">
+                    <div class="chip-content">
+                        <i class="fas fa-wind"></i>
+                        <span>Shortness of breath</span>
+                    </div>
+                </label>
+                
+            </div>
+        </div>
+        <button class="diag-btn btn-primary" onclick="handleSubmit()">Run diagnostic Analysis</button>
+
+        <div class="spinner-loader" style="display: none;">
+            <div class="spinner"></div>
+            <p>Generating AI Diagnosis Result...</p>
+        </div>
+
+        <div id="resultCard" class="default-card result-card" style="display: none;">
+            <div class="result-header">
+                <h3>Model-based Diagnostic Result</h3>
+            </div>
+            <div class="result-grid">
+                <div class="result-item diagnosis-item">
+                    <!-- <label>Diagnosis</label> -->
+                    <h3 id="val-diagnosis"></h3>
+                </div>
+                <div class="result-item severity-item">
+                    <label>Severity: </label>
+                    <p id="val-severity"></p>
+                </div>
+                <div class="confidence-bars">
+                    <div>
+                        <div class="confidence-top-row">
+                            <p class="confidence-heading" id="diagnosisConfidence">Diagnosis Confidence</p>
+                            <p class="confidence-value" id="diagnosisConfidenceValue"></p>
+                        </div>
+                        <div class="confidence-bar">
+                            <div class="green-confidence-bar" id="diagnosisConfidenceBar"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="confidence-top-row">
+                            <p class="confidence-heading" id="severityConfidence">Severity Confidence</p>
+                            <p class="confidence-value" id="severityConfidenceValue"></p>
+                        </div>
+                        <div class="confidence-bar">
+                            <div class="green-confidence-bar" id="severityConfidenceBar"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="confidence-top-row">
+                            <p class="confidence-heading" id="treatmentConfidence">Treatment Confidence</p>
+                            <p class="confidence-value" id="treatmentConfidenceValue"></p>
+                        </div>
+                        <div class="confidence-bar">
+                            <div class="green-confidence-bar" id="treatmentConfidenceBar"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="treatment-result" id="treatmentResult">
+                    Recommendation Action Plan: 
+                </div>
+
+                <div class="additional-block">
+                    <div class="note">
+                        NOTE: This result is generated by a ML model and is intended for demonstration purposes only. It should not be used as a medical diagnosis.
+                    </div>
+                    <button class="download-btn btn-primary" onclick="download()">Download report</button>
+                </div>
+            </div>
+        </div>
+    </div>   
+    
+    <button type="button" onclick="fillTestData()">Fill Test Data</button>
+
+
+</main>
+
+<script>
+    function updateTemp(val) {
+        document.getElementById('tempValue').innerText = val;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const checkboxes = document.querySelectorAll('.symptom-chip input');
+        const counterDisplay = document.getElementById('counter');
+        const MAX_SYMPTOMS = 3;
+
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const checkedCount = document.querySelectorAll('.symptom-chip input:checked').length;
+
+                if (checkedCount > MAX_SYMPTOMS) {
+                    this.checked = false; // Uncheck the 4th one
+                    alert("Please select a maximum of 3 symptoms.");
+                } else {
+                    // Update the counter text
+                    counterDisplay.innerText = `${checkedCount} of ${MAX_SYMPTOMS} Symptoms Selected`;
+                }
+            });
+        });
+    });
+
+    async function handleSubmit() {
+
+        // Collect form data
+        const age = document.getElementById('age').value;
+        const gender = document.getElementById('gender').value;
+        const heartRate = document.getElementById('heart_rate').value; 
+        const oxygen = document.getElementById('oxygen').value; 
+        const bodyTemp = document.getElementById('temp').value; 
+        const bp_systole = document.getElementById('bp_systole').value; 
+        const bp_diastole = document.getElementById('bp_diastole').value; 
+
+        const symptoms = [];
+        const symptomsCheckBoxes = document.querySelectorAll('input[name="symptoms"]');
+        symptomsCheckBoxes.forEach(box => {
+            if (box.checked) {
+                symptoms.push(box.value);
+            }
+        });
+
+        if (
+            age === "" || 
+            gender === "" || 
+            heartRate === "" || 
+            oxygen === "" || 
+            bodyTemp === "" || 
+            bp_systole === "" || 
+            bp_diastole === "" 
+        ) {
+            alert("Please fill in all required fields");
+            return;
+        }
+
+        if (symptoms.length != 3) {
+            alert("Please select exactly 3 symptoms");
+            return;
+        }
+
+        document.querySelector(".spinner-loader").style.display = "flex";
+
+        const startTime = Date.now();
+
+        // console.log(symptoms);
+
+        const formData = new FormData();
+        formData.append('Age', age);
+        formData.append('Gender', gender);
+        formData.append('Heart_Rate_bpm', heartRate);
+        formData.append('Oxygen_Saturation_%', oxygen);
+        formData.append('Body_Temperature_C', bodyTemp);
+        formData.append('bp_systole', bp_systole);
+        formData.append('bp_diastole', bp_diastole);
+        symptomsCheckBoxes.forEach(box => {
+            if (box.checked){
+                formData.append(box.value, 1);
+            }
+            else {
+                formData.append(box.value, 0);
+            }
+        })
+
+        // for (let pair of formData.entries()) {
+        //     console.log(pair[0], pair[1]);
+        // }
+
+        try{
+            // Send data to the server
+            const response = await fetch("/check-symptom" , {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await response.json();
+            console.log(data);
+
+            // minimum spinner time = 2 seconds
+            const elapsed = Date.now() - startTime;
+            const remaining = 5000 - elapsed;
+
+            if (remaining > 0) {
+                await new Promise(resolve => setTimeout(resolve, remaining));
+            }
+            
+            document.querySelector(".spinner-loader").style.display = "none";
+            document.getElementById('resultCard').style.display = "block";
+            document.getElementById('val-diagnosis').innerText = data.diagnosis;
+            document.getElementById('val-severity').innerText = data.severity;
+            document.getElementById('diagnosisConfidenceValue').innerText = `${data.confidence.diagnosis_c}%`;
+            document.getElementById('severityConfidenceValue').innerText = `${data.confidence.severity_c}%`;
+            document.getElementById('treatmentConfidenceValue').innerText = `${data.confidence.treatment_c}%`;
+            document.getElementById('treatmentResult').innerText = `Recommendation Action Plan: ${data.treatment}`;
+
+            requestAnimationFrame(() => {
+                document.getElementById('diagnosisConfidenceBar').style.width = `${data.confidence.diagnosis_c}%`;
+                document.getElementById('severityConfidenceBar').style.width = `${data.confidence.severity_c}%`;
+                document.getElementById('treatmentConfidenceBar').style.width = `${data.confidence.treatment_c}%`;
+            });
+        }
+        catch(error){
+            document.querySelector(".spinner-loader").style.display = "none";
+            alert("Prediction failed");
+            console.error(error);
+        }
+    }
+
+    async function download() {
+        const age = document.getElementById('age').value;
+        const gender = document.getElementById('gender').value;
+        const heartRate = document.getElementById('heart_rate').value; 
+        const oxygen = document.getElementById('oxygen').value; 
+        const bodyTemp = document.getElementById('temp').value; 
+        const bp_systole = document.getElementById('bp_systole').value; 
+        const bp_diastole = document.getElementById('bp_diastole').value; 
+
+        const formData = new FormData();
+        formData.append('Age', age);
+        formData.append('Gender', gender);
+        formData.append('Heart_Rate_bpm', heartRate);
+        formData.append('Oxygen_Saturation_%', oxygen);
+        formData.append('Body_Temperature_C', bodyTemp);
+        formData.append('bp_systole', bp_systole);
+        formData.append('bp_diastole', bp_diastole);
+        formData.append('Diagnosis', document.getElementById('val-diagnosis').innerText);
+        formData.append('Severity', document.getElementById('val-severity').innerText);
+        formData.append('Treatment', document.getElementById('treatmentResult').innerText);
+        formData.append('Diagnosis_confidence', document.getElementById('diagnosisConfidenceValue').innerText.replace("%", ""));
+        formData.append('Severity_confidence', document.getElementById('severityConfidenceValue').innerText.replace("%", ""));
+        formData.append('Treatment_confidence', document.getElementById('treatmentConfidenceValue').innerText.replace("%", ""));
+
+        try{
+            const response = await fetch("/download-report", {
+                method: "POST",
+                body: formData
+            })
+
+            console.log(response);
+
+            if (!response.ok) {
+                throw new Error("Response not ok");
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "report.pdf";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            window.URL.revokeObjectURL(url);
+        }
+        catch (error){
+            alert("Report generation failed");
+            console.error(error);
+        } 
+    }
+
+    function fillTestData() {
+        document.getElementById('age').value = 25;
+        document.getElementById('gender').value = 0;
+        document.getElementById('heart_rate').value = 80;
+        document.getElementById('oxygen').value = 97;
+        document.getElementById('temp').value = 37;
+        document.getElementById('bp_systole').value = 120;
+        document.getElementById('bp_diastole').value = 80;
+
+        // reset all checkboxes
+        document.querySelectorAll('input[name="symptoms"]').forEach(cb => cb.checked = false);
+
+        // set some
+        const testSymptoms = ["Fever", "Cough", "Fatigue"];
+        testSymptoms.forEach(sym => {
+            const el = document.querySelector(`input[value="${sym}"]`);
+            if (el) el.checked = true;
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,28 @@
+.env
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Virtual environments (if you use one)
+venv/
+.venv/
+env/
+
+# OS specific files
+.DS_Store
+Thumbs.db
+
+# Large Model files & Datasets (highly recommended to keep your repo clean)
+*.h5
+*.pkl
+*.pth
+*.pt
+dataset/
+data/
+
+instance

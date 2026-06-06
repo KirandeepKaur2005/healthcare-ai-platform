@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %} Register {% endblock %}
+
+{% block content %}
+
+<style>
+    :root{
+        --bg-primary: #F4F8FF;
+        --card-bg: rgba(255,255,255,0.78);
+        --border-col: rgba(0,0,0,0.06);
+        --text-primary: #0F172A;
+        --text-secondary: #64748B;
+        --blue: #1E7FF5;
+    }
+    body.dark-mode{
+        --bg-primary: #071226;
+        --card-bg: rgba(13, 27, 52, 0.72);
+        --border-col: rgba(255,255,255,0.05);
+        --text-primary: #F8FAFC;
+        --text-secondary: #94A3B8;
+    }
+</style>
+
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="top-section">
+            <h1>Create Account</h1>
+            <p>
+                Join the AI healthcare platform
+                and manage your medical predictions.
+            </p>
+        </div>
+        <form method="POST">
+            <div class="form-group">
+                <label>Username</label>
+                <div class="input-wrapper">
+                    <i data-lucide="user"></i>
+                    <input
+                        type="text"
+                        name="username"
+                        placeholder="Enter username"
+                        required
+                    >
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <div class="input-wrapper">
+                    <i data-lucide="mail"></i>
+                    <input
+                        type="email"
+                        name="email"
+                        placeholder="Enter email"
+                        required
+                    >
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <div class="input-wrapper">
+                    <i data-lucide="lock"></i>
+                    <input
+                        type="password"
+                        name="password"
+                        placeholder="Enter password"
+                        required
+                    >
+                </div>
+            </div>
+            <button type="submit"
+                    class="auth-btn">
+                Create Account
+            </button>
+        </form>
+        <div class="bottom-text">
+            Already have an account?
+            <a href="/login">
+                Login
+            </a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

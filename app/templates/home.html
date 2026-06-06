@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Disease Diagnosis Page{% endblock %}
+
+{% block content %}
+
+<header class="hero animate-fade-in">
+    <div class="container">
+        <div class="hero-content">
+            <span class="badge">Next-Gen Patient Care</span>
+            <h1>Empowering diagnostics through clinical intelligence.</h1>
+            <p>Secure, AI-driven insights designed to assist healthcare professionals in early detection and precise patient monitoring.</p>
+            <div class="hero-btns">
+                <a href="#" class="btn-primary">Launch Dashboard</a>
+                <a href="#" class="btn-secondary">Request Demo</a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<section id="features" class="features">
+    <div class="container">
+        <div class="section-header">
+            <h2>Intelligent Healthcare Suite</h2>
+            <p>Our modules integrate seamlessly into clinical workflows.</p>
+        </div>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="icon">🔍</div>
+                <h3>Disease Prediction</h3>
+                <p>Analyzes longitudinal patient data to identify risk factors before symptoms manifest.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">🖼️</div>
+                <h3>Image Analysis</h3>
+                <p>High-precision neural networks for radiology, oncology, and pathology scans.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">📊</div>
+                <h3>Insight Dashboard</h3>
+                <p>Real-time visualization of patient health metrics and clinical performance.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">💬</div>
+                <h3>Clinical Assistant</h3>
+                <p>Natural language processing for quick medical documentation and queries.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="how-it-works" class="workflow">
+    <div class="container">
+        <div class="section-header">
+            <h2>Simple Integration</h2>
+        </div>
+        <div class="steps">
+            <div class="step">
+                <div class="step-num">01</div>
+                <h4>Data Sync</h4>
+                <p>Connect your existing EHR system via encrypted HL7/FHIR protocols.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">02</div>
+                <h4>AI Processing</h4>
+                <p>Our HIPAA-compliant models analyze data against global benchmarks.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">03</div>
+                <h4>Clinical Action</h4>
+                <p>Receive validated insights and suggested treatment pathways.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,688 @@
+{% extends "base.html" %}
+
+{% block title %}Disease Diagnosis Page{% endblock %}
+
+{% block content %}
+
+<style>
+    :root {
+        --card-col: #FEFEFE;
+        --blue: #1E7FF5;
+        --green: #4BC362;
+        --purple: #6D4CF1;
+        --orange: #FD9E1B;
+        --border-col: var(--border);
+        --bg-heading: rgba(195, 203, 216, 0.15);
+        --table-heading: rgb(26, 24, 24);
+        --card-subtitle: black;
+    }
+    body.dark-mode {
+        /* --card-col: #131B2E; */
+        /* --card-col: #131d33; */
+        --card-col: rgba(13, 27, 52, 0.72);
+        --border-col: rgba(255,255,255,0.05);
+        --bg-heading: rgba(14, 35, 70, 0.72);
+        --table-heading: #94A3B8;
+        --card-subtitle: white;
+    }
+    .welcome {
+        margin: 50px 5px 15px 5px;
+    }
+    .subtitle {
+        margin: 15px 5px 60px 5px;
+    }
+    .dash-cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-top: 15px;
+        margin-bottom: 15px;
+    }
+    .dash-card {
+        background-color: var(--card-col);
+        padding: 8px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border-col);
+        min-height: 130px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .main-card-content {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    .main-card-content p {
+        font-size: 0.9rem;
+    }
+    .main-card-content h3 {
+        font-size: 1.5rem;
+    }
+    .card-icon {
+        /* background-color: #8ab3e5; */
+        height: 60px;
+        width: 60px;
+        border-radius: 50%;
+        border: 1px solid rgba(255,255,255,0.04);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(10px);
+    }
+    .card-icon svg {
+        /* color: #4F93E8; */
+        height: 32px;
+        width: 32px;
+    }
+    .blue-icon{
+        background: rgba(30, 127, 245, 0.14);
+    }
+    .blue-icon svg{
+        color: var(--blue);
+    }
+    .green-icon{
+        background: rgba(75, 195, 98, 0.14);
+    }
+    .green-icon svg{
+        color: var(--green);
+    }
+    .purple-icon{
+        background: rgba(109, 76, 241, 0.14);
+    }
+    .purple-icon svg{
+        color: var(--purple);
+    }
+    .orange-icon{
+        background: rgba(253, 158, 27, 0.14);
+    }
+    .orange-icon svg{
+        color: var(--orange);
+    }
+    .time-desc {
+        margin-top: 12px;
+        color: var(--text-muted);
+    }
+
+    .actions {
+        margin-top: 15px;
+        margin-bottom: 15px;
+        background-color: var(--card-col);
+        padding: 12px 25px;
+        border-radius: 10px;
+        border: 1px solid var(--border-col);
+        display: grid;
+        grid-template-columns: 0.7fr 1fr 1fr 1fr;
+        gap: 15px;
+    }
+    .action-card {
+        padding: 8px 15px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        cursor: pointer;
+        transition: 0.25s ease;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.04);
+    }
+    .action-card:hover{
+        transform: translateY(-2px);
+    }
+    .action-card-content {
+        display: flex;
+        flex-direction: column;
+    }
+    .blue-text {
+        color: var(--blue);
+    }
+    .green-text {
+        color: var(--green);
+    }
+    .purple-text {
+        color: var(--purple);
+    }
+    .blue-bg {
+        background: rgba(30, 127, 245, 0.05);
+        border-color: rgba(30, 127, 245, 0.1);
+    }
+    .green-bg {
+        background: rgba(75, 195, 98, 0.05);
+        border-color: rgba(75, 195, 98, 0.1);
+    }
+    .purple-bg {
+        background: rgba(109, 76, 241, 0.05);
+        border-color: rgba(109, 76, 241, 0.1);
+    }
+    .action-card-content:first-child {
+        font-size: 1.1rem;
+    }
+    .action-card-content:nth-child(2) {
+        font-size:0.9rem;
+    }
+    .actions-heading {
+        display: flex;
+        align-items: center;
+        justify-content: start;
+    }
+    .actions-heading p{
+        font-size: 1.1rem;
+        font-weight: 550;
+    }
+
+    .activity {
+        display: grid;
+        grid-template-columns: 0.85fr 1fr;
+        gap: 15px;
+    }
+    .activity-header {
+        display: flex;
+        justify-content: space-between;
+    }
+    .activity-heading {
+        font-size: 1.1rem;
+        font-weight: 550;
+    }
+    .activity-card {
+        background: var(--card-col);
+        padding: 12px 25px;
+        border-radius: 10px;
+        border: 1px solid var(--border-col);
+        overflow: hidden;   
+    }
+    .graph-card {
+        height: 360px;
+    }
+    .graph-card canvas {
+        margin-top: 20px;
+        width: 100% !important;
+        max-width: 100%;
+    }
+    .table-card{
+        height: 100%;
+    }
+    .table-wrapper {
+        margin-top: 18px;
+        overflow-x: auto;
+        width: 100%;
+    }
+    .prediction-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: auto; /* Lets the browser distribute columns naturally */
+    }
+    .prediction-table th, 
+    .prediction-table td {
+        padding: 12px 10px;
+        text-align: left;
+        vertical-align: middle; /* Keeps all contents perfectly centered vertically */
+        border-bottom: 1px solid var(--border-col);
+    }
+    .prediction-table th {
+        font-size: 0.9rem;
+        color: var(--table-heading);
+        font-weight: 500;
+        background: var(--bg-heading);
+        backdrop-filter: blur(14px);
+    }
+    .date-time {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+    .date-time p {
+        margin: 0;
+        white-space: nowrap;
+        line-height: 1.2;
+    }
+    .prediction-table td{
+        padding: 10px 5px;
+        font-size: 0.85rem;
+        border-bottom: 1px solid var(--border-col);
+    }
+    .prediction-table td.date-time {
+        white-space: nowrap;
+    }
+
+    .severity{
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .severity.mild{
+        background: rgba(75,195,98,0.14);
+        color: #4BC362;
+    }
+    .severity.moderate{
+        background:rgba(253,158,27,0.14);
+        color: #FD9E1B;
+    }
+    .severity.severe{
+        background: rgba(239,68,68,0.14);
+        color: #EF4444;
+    }
+    
+    .table-btns {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+    .prediction-table td:last-child {
+        width: 100px; /* Explicitly locks the action column width */
+        white-space: nowrap;
+    }
+    .table-btn {
+        width: 38px;
+        height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        padding: 0;
+        background: rgba(30,127,245,0.14);
+        color: #1E7FF5;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.2s ease;
+        text-decoration: none;
+        line-height: 1;
+    }
+
+    .table-btn:hover {
+        background: rgba(30,127,245,0.22);
+        transform: translateY(-1px);
+    }
+    .table-btn svg {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        display: block;
+        margin: auto;
+    }
+    .table-btn i{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .view-all{
+        color: #94A3B8;
+        text-decoration: none;
+        font-size: 0.92rem;
+    }
+    .view-all:hover{
+        color: #1E7FF5;
+    }
+
+    .action-card-subtitle {
+        color: var(--card-subtitle);
+    }
+
+    @media (max-width: 1100px) {
+        .dash-cards {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .actions {
+            grid-template-columns: repeat(1, 1fr);
+        }
+        .activity {
+            grid-template-columns: 1fr;
+        }
+        .graph-card {
+            height: 250px;
+        }
+    }
+    @media (max-width: 768px) {
+        .dash-cards {
+            grid-template-columns: 1fr;
+        }
+
+        /* Deconstruct table rules completely */
+        .prediction-table, 
+        .prediction-table tbody, 
+        .prediction-table tr, 
+        .prediction-table td {
+            display: block !important;
+            width: 100% !important;
+            box-sizing: border-box;
+        }
+
+        /* Hide flat header labels */
+        .prediction-table thead {
+            display: none !important;
+        }
+
+        /* Transform table row into a standalone card container */
+        .prediction-table tr {
+            margin-bottom: 16px;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-col);
+            border-radius: 12px;
+        }
+
+        /* Layout entries cleanly as side-by-side flex objects */
+        .prediction-table td {
+            display: flex !important;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0 !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+        }
+
+        .prediction-table td:last-child {
+            border-bottom: none !important;
+        }
+
+        .date-time {
+            flex-direction: row !important;
+            gap: 8px;
+        }
+
+        /* Add dynamic visual mobile labels */
+        .prediction-table td:nth-child(1)::before { content: "Date:"; color: #94A3B8; font-weight: 500; }
+        .prediction-table td:nth-child(2)::before { content: "Diagnosis:"; color: #94A3B8; font-weight: 500; }
+        .prediction-table td:nth-child(3)::before { content: "Severity:"; color: #94A3B8; font-weight: 500; }
+        .prediction-table td:nth-child(4)::before { content: "Confidence:"; color: #94A3B8; font-weight: 500; }
+        .prediction-table td:last-child::before { content: "Action:"; color: #94A3B8; font-weight: 500; }
+
+        .table-btns {
+            justify-content: flex-end !important;
+            width: auto !important;
+        }
+
+        .table-btn {
+            width: 36px !important;
+            height: 36px !important;
+        }
+    }
+</style>
+
+<main class="container assessment-form animate-fade-in">
+    <h1 class="welcome">Welcome back, {{ current_user.username  }}👋</h1>
+    <p class="subtitle">Here's an overview of health predictions and reports</p>
+    <div class="dash-cards">
+
+        <div class="dash-card">
+            <div class="main-card-content">
+                <div class="card-icon blue-icon">
+                    <i data-lucide="chart-column-increasing"></i>
+                </div>
+                <div>
+                    <p>Total predictions</p>
+                    <h3>
+                        {{ total_predictions or 0 }}
+                    </h3>
+                    <p class="time-desc">All time</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="dash-card">
+            <div class="main-card-content">
+                <div class="card-icon green-icon">
+                    <i data-lucide="file-text"></i>
+                </div>
+                <div>
+                    <p>Reports Generated</p>
+                    <h3>{{ total_predictions or 0 }}</h3>
+                    <p class="time-desc">All time</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="dash-card">
+            <div class="main-card-content">
+                <div class="card-icon purple-icon">
+                    <i data-lucide="stethoscope"></i>
+                </div>
+                <div>
+                    <p>Last Diagnosis</p>
+                    <h3>
+                        {% if latest_prediction %}
+                            {{ latest_prediction.diagnosis }}
+                        {% else %}
+                            No Data
+                        {% endif %}
+                    </h3>
+                    <p class="time-desc">{{ latest_prediction.created_at.strftime('%d-%m-%Y') }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="dash-card">
+            <div class="main-card-content">
+                <div class="card-icon orange-icon">
+                    <i data-lucide="shield-alert"></i>
+                </div>
+                <div>
+                    <p>Latest Risk Status</p>
+                    <h3>
+                        {% if latest_prediction %}
+                            {{ latest_prediction.severity }}
+                        {% else %}
+                            No Data
+                        {% endif %}
+                    </h3>
+                    <p class="time-desc">{{ latest_prediction.treatment }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="actions">
+        <div class="actions-heading">
+            <p>Quick Actions</p>
+        </div>
+        <a href="/disease" class="action-card blue-bg">
+            <div class="card-icon blue-icon">
+                <i data-lucide="file-plus-corner"></i>
+            </div>
+            <div class="action-card-content">
+                <p class="blue-text">New Prediction</p>
+                <p class="action-card-subtitle">Check symptoms</p>
+            </div>
+        </a>
+        <a href="/predict-img" class="action-card green-bg">
+            <div class="card-icon green-icon">
+                <i data-lucide="image"></i>
+            </div>
+            <div class="action-card-content">
+                <p class="green-text">Upload Image</p>
+                <p class="action-card-subtitle">Eyes, Skin, etc.</p>
+            </div>
+        </a>
+        <a href="/ai-assistant" class="action-card purple-bg">
+            <div class="card-icon purple-icon">
+                <i data-lucide="message-circle-more"></i>
+            </div>
+            <div class="action-card-content">
+                <p class="purple-text">Chat with AI assistant</p>
+                <p class="action-card-subtitle">Get health guidance</p>
+            </div>
+        </a>
+    </div>
+
+    <div class="activity">
+        <div class="activity-card graph-card">
+            <div class="activity-header">
+                <p class="activity-heading">Prediction Activity</p>
+                <p>View</p>
+            </div>
+            <canvas id="predictionChart"></canvas>
+        </div>
+        <div class="activity-card">
+            <div class="activity-header">
+                <p class="activity-heading">Recent Predictions</p>
+                <p class="view-all">View All</p>
+            </div>
+            <div class="table-wrapper">
+                <table class="prediction-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Diagnosis</th>
+                            <th>Severity</th>
+                            <th>Confidence</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if recent_predictions %}
+                        {% for prediction in recent_predictions %}
+                        <tr>
+                            <td>
+                                <div class="date-time">
+                                    <p>{{ prediction.created_at.strftime('%d-%m-%Y') }}</p>
+                                    <p>{{ prediction.created_at.strftime('%I:%M %p') }}</p>
+                                </div>
+                            </td>
+                            <td>{{ prediction.diagnosis }}</td>
+                            <td>
+                                <span class="severity {{ prediction.severity.lower() }}">
+                                    {{ prediction.severity }}
+                                </span>
+                            </td>
+                            <td>{{ prediction.diagnosis_confidence }}%</td>
+                            <td>
+                                <div class="table-btns">
+                                    {% if 'eye' in prediction.source_type.lower() or 'skin' in prediction.source_type.lower() %}
+                                        
+                                        <a href="/view-img-report/{{ prediction.id }}" target="_blank" class="table-btn" title="View Online">
+                                            <i data-lucide="eye"></i>
+                                        </a>
+                                        
+                                        <a href="/download-img-report/{{ prediction.id }}" class="table-btn image-download-btn" title="Download Report">
+                                            <i data-lucide="download"></i>
+                                        </a>
+
+                                    {% else %}
+                                        
+                                        <a href="/view-report/{{ prediction.id }}" target="_blank" class="table-btn" title="View Online">
+                                            <i data-lucide="eye"></i>
+                                        </a>
+                                        
+                                        <a href="/download-report/{{ prediction.id }}" class="table-btn" title="Download Report">
+                                            <i data-lucide="download"></i>
+                                        </a>
+
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="5"
+                                style="
+                                    text-align:center;
+                                    padding:30px;
+                                    color:#94A3B8;
+                                ">
+                                No predictions yet
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    const canvas = document.getElementById('predictionChart');
+    const rootStyles = getComputedStyle(document.body);
+
+    const gradient = canvas.getContext('2d').createLinearGradient(0, 0, 0, 320);
+
+    gradient.addColorStop(0, 'rgba(30,127,245,0.50)');
+    gradient.addColorStop(0.1, 'rgba(30,127,245,0.30)');
+    gradient.addColorStop(0.2, 'rgba(30,127,245,0.20)');
+    gradient.addColorStop(0.4, 'rgba(30,127,245,0.10)');
+    gradient.addColorStop(0.5, 'rgba(30,127,245,0.05)');
+    gradient.addColorStop(0.7, 'rgba(30,127,245,0.02)');
+    gradient.addColorStop(1, 'rgba(30,127,245,0.01)');
+
+    const savedTheme = localStorage.getItem('theme');
+    const gridColor = savedTheme==='dark'
+        ? 'rgba(255,255,255,0.05)'
+        : 'rgba(0,0,0,0.05)'
+
+    window.predictionChartInstance = new Chart(canvas, {
+            type: 'line',
+            data: {
+                labels: {{ chart_labels | tojson }},
+                datasets: [{
+                    label: 'Predictions',
+                    data: {{ chart_values | tojson }},
+                    borderColor: '#1E7FF5',
+                    backgroundColor: gradient,
+                    // backgroundColor: 'rgba(30, 127, 245, 0.12)',
+                    fill: true,
+                    tension: 0.3,
+                    pointBackgroundColor: `${rootStyles.getPropertyValue('--blue')}`,
+                    pointBorderColor: `${rootStyles.getPropertyValue('--blue')}`,
+                    pointRadius: 4,
+                    pointHoverRadius: 7,
+                    pointBorderWidth: 2,
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    x: {
+                        offset: true,
+                        ticks: {
+                            color: '#94A3B8',
+                            padding: 10,
+                            maxRotation: 0,
+                            autoSkip: true,
+                            maxTicksLimit: 4
+                        },
+                        grid: {
+                            display: false
+                        },
+                        border: {
+                            display: false
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        suggestedMax: Math.max(...{{ chart_values | tojson }},5) + 2,
+                        ticks: {
+                            color: '#94A3B8',
+                            padding: 10
+                        },
+                        grid: {
+                            color: gridColor
+                        },
+                        border: {
+                            display: false
+                        }
+                    }
+                },
+                layout: {
+                    padding: {
+                        bottom: 30
+                    }
+                },
+            }
+        }
+    )
+
+</script>
+
+{% endblock %}
